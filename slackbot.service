@@ -1,0 +1,21 @@
+# Hack Club Nest — systemd service file
+# Place at: ~/.config/systemd/user/slackbot.service
+# Then run:
+#   systemctl --user enable slackbot.service
+#   systemctl --user start slackbot.service
+#   loginctl enable-linger <your-username>
+
+[Unit]
+Description=Sirius Slack Bot
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/<YOUR_NEST_USERNAME>/slack-bot
+ExecStart=/usr/bin/node index.js
+Restart=always
+RestartSec=10
+EnvironmentFile=/home/<YOUR_NEST_USERNAME>/slack-bot/.env
+
+[Install]
+WantedBy=default.target
