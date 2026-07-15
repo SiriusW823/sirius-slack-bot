@@ -1,77 +1,147 @@
-# Sirius Slack Bot 🤖
+# Sirius Slack Bot
 
-A Hack Club Stardance Slack bot built with Node.js and the Bolt framework. Deployed on Hack Club Nest for 24/7 uptime.
+Sirius is a small Slack bot built for Hack Club Stardance. It runs on Node.js with the Slack Bolt framework and is hosted on Hack Club Nest.
 
 ## Commands
 
-| Command | Description | Example |
-|---------|-------------|---------|
-| `/sirius-hello` | Get a random motivational greeting | `/sirius-hello` |
-| `/sirius-weather <city>` | Current weather for any city worldwide | `/sirius-weather Tokyo` |
-| `/sirius-fact` | Random fun fact | `/sirius-fact` |
-| `/sirius-calc <expression>` | Safe math calculator | `/sirius-calc (12 + 8) * 5` |
-| `/sirius-8ball <question>` | Magic 8-ball answers | `/sirius-8ball Will I ship today?` |
+| Command                     | What it does                         | Example                            |
+| --------------------------- | ------------------------------------ | ---------------------------------- |
+| `/sirius-hello`             | Sends a random motivational greeting | `/sirius-hello`                    |
+| `/sirius-weather <city>`    | Shows the current weather for a city | `/sirius-weather Tokyo`            |
+| `/sirius-fact`              | Sends a random fun fact              | `/sirius-fact`                     |
+| `/sirius-calc <expression>` | Evaluates a math expression          | `/sirius-calc (12 + 8) * 5`        |
+| `/sirius-8ball <question>`  | Gives a Magic 8-Ball-style answer    | `/sirius-8ball Will I ship today?` |
 
-## Tech Stack
+## Built With
 
-- **Runtime**: Node.js 18+
-- **Framework**: [@slack/bolt](https://slack.dev/bolt-js/) with Socket Mode
-- **APIs**: [wttr.in](https://wttr.in) (weather), [uselessfacts](https://uselessfacts.jsph.pl) (facts)
-- **Hosting**: Hack Club Nest (24/7 via systemd)
+* Node.js 18+
+* [Slack Bolt for JavaScript](https://slack.dev/bolt-js/)
+* Slack Socket Mode
+* [wttr.in](https://wttr.in) for weather data
+* [Useless Facts API](https://uselessfacts.jsph.pl) for random facts
+* Hack Club Nest for hosting
 
 ## Setup
 
-### 1. Create a Slack App
+### 1. Create the Slack App
 
-1. Go to [api.slack.com/apps](https://api.slack.com/apps) → **Create New App** → **From scratch**
-2. Name it `Sirius Bot` and select your workspace
-3. Under **Settings** → **Socket Mode** → enable it → generate an **App-Level Token** with `connections:write` scope → copy it (starts with `xapp-`)
-4. Under **Features** → **OAuth & Permissions** → add these **Bot Token Scopes**:
-   - `commands`
-   - `chat:write`
-5. Under **Features** → **Slash Commands** → create each command:
-   - `/sirius-hello`, `/sirius-weather`, `/sirius-fact`, `/sirius-calc`, `/sirius-8ball`
-   - Set Request URL to anything (Socket Mode ignores it)
-6. Under **Settings** → **Install App** → install to workspace → copy the **Bot User OAuth Token** (starts with `xoxb-`)
+Open [Slack API Apps](https://api.slack.com/apps), select **Create New App**, and choose **From scratch**.
 
-### 2. Local Setup
+Name the app `Sirius Bot`, then select the workspace where you want to install it.
 
-```bash
-git clone https://github.com/<your-username>/sirius-slack-bot
-cd sirius-slack-bot
-npm install
-cp .env.example .env
-# Edit .env and fill in your tokens
-node index.js
+### 2. Enable Socket Mode
+
+In the app settings:
+
+1. Open **Settings → Socket Mode**.
+2. Enable Socket Mode.
+3. Create an app-level token with the `connections:write` scope.
+4. Save the token beginning with `xapp-`.
+
+### 3. Add Bot Permissions
+
+Open **Features → OAuth & Permissions** and add these bot token scopes:
+
+* `commands`
+* `chat:write`
+
+### 4. Create the Slash Commands
+
+Open **Features → Slash Commands** and create the following commands:
+
+```text
+/sirius-hello
+/sirius-weather
+/sirius-fact
+/sirius-calc
+/sirius-8ball
 ```
 
-### 3. Deploy to Hack Club Nest (24/7)
+Because the app uses Socket Mode, the request URL is not used. Slack may still require a valid URL in the form, so a placeholder URL can be entered.
+
+### 5. Install the App
+
+Open **Settings → Install App** and select **Install to Workspace**.
+
+After installation, copy the bot token beginning with `xoxb-`.
+
+## Running Locally
+
+Clone the repository:
 
 ```bash
-# SSH into Nest
-ssh <username>@hackclub.app
+git clone <repository-url>
+cd sirius-slack-bot
+```
 
-# Upload your project (excluding node_modules and .env)
-# Then on Nest:
-cd slack-bot
+Create a `.env` file in the project directory:
+
+```env
+SLACK_BOT_TOKEN=xoxb-your-bot-token-here
+SLACK_APP_TOKEN=xapp-your-app-token-here
+PORT=3000
+```
+
+Install the dependencies and start the bot:
+
+```bash
 npm install
-cp .env.example .env
-nano .env   # paste your tokens
+npm start
+```
 
-# Set up systemd service
-mkdir -p ~/.config/systemd/user
-cp slackbot.service ~/.config/systemd/user/
-# Edit WorkingDirectory and EnvironmentFile paths in the service file
-nano ~/.config/systemd/user/slackbot.service
+## Deploying on Hack Club Nest
 
-systemctl --user enable slackbot.service
-systemctl --user start slackbot.service
-loginctl enable-linger $USER
+Clone the repository onto your Nest account and create the same `.env` file used for local development.
 
-# Check logs
-journalctl --user -u slackbot.service -f
+Create the following systemd user service:
+
+```text
+~/.config/systemd/user/sirius-bot.service
+```
+
+Add this configuration:
+
+```ini
+[Unit]
+Description=Sirius Slack Bot
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/your-username/sirius-slack-bot
+ExecStart=/usr/bin/node index.js
+Restart=on-failure
+EnvironmentFile=/home/your-username/sirius-slack-bot/.env
+
+[Install]
+WantedBy=default.target
+```
+
+Replace `your-username` with your Nest username, then reload systemd and start the service:
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now sirius-bot
+```
+
+Check whether the bot is running:
+
+```bash
+systemctl --user status sirius-bot
+```
+
+View recent logs:
+
+```bash
+journalctl --user -u sirius-bot -n 100
+```
+
+Follow the logs in real time:
+
+```bash
+journalctl --user -u sirius-bot -f
 ```
 
 ## License
 
-MIT
+This project is available under the [MIT License](LICENSE).
