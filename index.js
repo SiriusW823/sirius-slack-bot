@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { App } = require('@slack/bolt');
 const fetch = require('node-fetch');
+const { calculate } = require('./calculator');
 
 // ─── App Initialization ──────────────────────────────────────────────────────
 const app = new App({
@@ -97,22 +98,14 @@ app.command('/sirius-calc', async ({ command, ack, respond }) => {
     await respond('Usage: `/sirius-calc <expression>` — e.g. `/sirius-calc 2 + 2 * 10`');
     return;
   }
-  // Allow only safe math characters
-  if (!/^[\d\s\+\-\*\/\.\(\)\%\^]+$/.test(expr)) {
-    await respond('❌ Only numbers and operators `+ - * / ( ) % .` are allowed.');
-    return;
-  }
   try {
-    // Safe eval: only math characters passed the regex above
-    // eslint-disable-next-line no-eval
-    const result = Function(`"use strict"; return (${expr})`)();
-    if (!isFinite(result)) throw new Error('Result is not finite');
+    const result = calculate(expr);
     await respond({
       response_type: 'in_channel',
       text: `🧮 \`${expr}\` = *${result}*`,
     });
   } catch {
-    await respond(`❌ Couldn't calculate \`${expr}\`. Check your expression and try again.`);
+    await respond(`❌ Couldn't calculate \`${expr}\`. Use numbers, \`+ - * / % ^\`, parentheses, or \`sqrt(...)\`.`);
   }
 });
 

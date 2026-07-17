@@ -9,7 +9,7 @@ Sirius is a small Slack bot built for Hack Club Stardance. It runs on Node.js wi
 | `/sirius-hello`             | Sends a random motivational greeting | `/sirius-hello`                    |
 | `/sirius-weather <city>`    | Shows the current weather for a city | `/sirius-weather Tokyo`            |
 | `/sirius-fact`              | Sends a random fun fact              | `/sirius-fact`                     |
-| `/sirius-calc <expression>` | Evaluates a math expression          | `/sirius-calc (12 + 8) * 5`        |
+| `/sirius-calc <expression>` | Evaluates math, powers, and roots     | `/sirius-calc sqrt(81) + 2 ^ 3`    |
 | `/sirius-8ball <question>`  | Gives a Magic 8-Ball-style answer    | `/sirius-8ball Will I ship today?` |
 
 ## Built With
